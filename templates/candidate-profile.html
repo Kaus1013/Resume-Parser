@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Profile</title>
+
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+
+<body>
+
+<div class="profile-container">
+
+   <a href="/applications" class="back-btn">
+    ← Back to Applications
+</a>
+
+    <div class="profile-card">
+
+        <div class="profile-header">
+
+            <div class="profile-image">
+                👤
+            </div>
+
+            <div>
+
+                <h2 id="candidateName">Loading...</h2>
+
+                <p id="candidateRole">Candidate</p>
+
+            </div>
+
+        </div>
+
+        <div class="profile-details">
+
+            <div class="detail">
+                <h4>Email</h4>
+                <p id="candidateEmail"></p>
+            </div>
+
+            <div class="detail">
+                <h4>Phone</h4>
+                <p id="candidatePhone"></p>
+            </div>
+
+            <div class="detail">
+                <h4>Experience</h4>
+                <p id="candidateExperience"></p>
+            </div>
+
+            <div class="detail">
+               <h4>Status</h4>
+               <p id="candidateStatus">Pending Review</p>
+            </div>
+
+            <div class="detail">
+                <h4>Skills</h4>
+                <p id="candidateSkills"></p>
+            </div>
+
+            <div class="detail">
+                <h4>Education</h4>
+                <p id="candidateEducation"></p>
+            </div>
+
+            <div class="detail">
+                <h4>Projects</h4>
+                <p id="candidateProjects"></p>
+            </div>
+
+        </div>
+
+        <button class="download-btn">Download Resume</button>
+        
+        <div class="review-section">
+
+    <h3>HR Review</h3>
+
+    <label for="candidateRemarks">Remarks</label>
+
+    <textarea
+        id="candidateRemarks"
+        placeholder="Enter your remarks about this candidate..."
+        rows="5"></textarea>
+
+    <div class="review-buttons">
+
+        <button
+            type="button"
+            id="shortlistBtn"
+            class="shortlist-btn">
+            Shortlist
+        </button>
+
+        <button
+            type="button"
+            id="rejectBtn"
+            class="reject-btn">
+            Reject
+        </button>
+
+    </div>
+
+</div>
+
+    </div>
+
+</div>
+<script src="js/script.js"></script>
+</body>
+
+</html>

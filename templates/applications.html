@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications</title>
+    <link rel="stylesheet" href="css/applications.css">
+</head>
+
+<body>
+
+<div class="applications-container">
+
+    <a href="/dashboard" class="back-btn">
+    ← Back to Dashboard
+</a>
+
+    <div class="applications-card">
+
+        <h1>Applications</h1>
+
+        <p>View all resumes submitted by candidates.</p>
+
+       <div class="search-filter">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search Candidate"
+    >
+
+    <input
+        type="text"
+        id="skillsFilter"
+        placeholder="Enter skill to filter"
+    >
+
+    <select id="experienceFilter">
+        <option value="">Experience</option>
+        <option value="Fresher">Fresher</option>
+        <option value="1-3 Years">1-3 Years</option>
+        <option value="3+ Years">3+ Years</option>
+    </select>
+
+    <select id="statusFilter">
+        <option value="">Status</option>
+        <option value="Pending Review">Pending Review</option>
+        <option value="Shortlisted">Shortlisted</option>
+        <option value="Rejected">Rejected</option>
+    </select>
+
+</div>
+        <table id="applicationsTable">
+
+    <thead>
+        <tr>
+            <th>Candidate</th>
+            <th>Experience</th>
+            <th>Status</th>
+            <th>Remarks</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody id="applicationsBody"></tbody>
+
+</table>
+
+<div id="pagination" class="pagination"></div>
+
+    </div>
+
+</div>
+
+<script src="/js/script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Resume</title>
+
+   <link rel="stylesheet" href="css/upload.css">
+</head>
+
+<body>
+
+    <div class="upload-container">
+
+        <div class="upload-card">
+
+            <h1>Welcome, Candidate!</h1>
+
+            <p>Upload your resume to apply for a job.</p>
+
+            <form id="uploadForm">
+
+  <label>Full Name</label>
+<input
+    type="text"
+    id="fullName"
+    required
+    placeholder="Enter your full name">
+
+<label>Email Address</label>
+<input
+    type="email"
+    id="email"
+    required
+    placeholder="Enter your email">
+
+<label>Phone Number</label>
+<input
+    type="tel"
+    id="phone"
+    required
+    placeholder="Enter your phone number">
+
+<label>Upload Resume</label>
+<input
+    type="file"
+    id="resumeFile"
+    accept=".pdf,.doc,.docx"
+    required>
+<button type="submit" class="upload-btn">
+    Upload Resume
+</button>
+
+    <p id="uploadMessage" class="upload-message">
+    ✔ Resume uploaded successfully!
+    </p>
+
+</form>
+
+        </div>
+
+    </div>
+<script src="js/script.js"></script>
+
+</body>
+
+</html>

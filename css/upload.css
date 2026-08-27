@@ -1,0 +1,102 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* ==============================
+   Upload Resume Page
+============================== */
+
+body{
+    background:linear-gradient(135deg,#DEDFE9,#CFCFE8);
+    color:#2E2657;
+}
+
+.upload-container{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+.upload-card{
+    width:100%;
+    max-width:550px;
+    background:#E0E8FF;
+    padding:45px;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(46,38,87,.15);
+}
+
+.upload-card h1{
+    color:#2E2657;
+    text-align:center;
+    margin-bottom:10px;
+    font-size:34px;
+}
+
+.upload-card p{
+    text-align:center;
+    color:#625B7F;
+    margin-bottom:30px;
+    font-size:16px;
+}
+
+.upload-card form{
+    display:flex;
+    flex-direction:column;
+}
+
+.upload-card label{
+    margin-bottom:8px;
+    font-weight:600;
+    color:#2E2657;
+}
+
+.upload-card input,
+.upload-card select{
+    padding:13px;
+    margin-bottom:20px;
+    border:1px solid #625B7F;
+    border-radius:10px;
+    font-size:15px;
+    background:white;
+    transition:.3s;
+}
+
+.upload-card input:focus,
+.upload-card select:focus{
+    outline:none;
+    border-color:#7D6BF4;
+    box-shadow:0 0 8px rgba(125,107,244,.25);
+}
+
+.upload-btn{
+    background:#7D6BF4;
+    color:white;
+    border:none;
+    padding:14px;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.upload-btn:hover{
+    background:#625B7F;
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(46,38,87,.18);
+}
+
+.upload-message{
+    display:none;
+    color:#15803D;
+    text-align:center;
+    margin-top:20px;
+    font-weight:bold;
+    font-size:16px;
+}

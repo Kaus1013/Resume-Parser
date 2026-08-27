@@ -1,0 +1,245 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* ==============================
+   Candidate Profile
+============================== */
+
+body{
+    background:#DEDFE9;
+    color:#2E2657;
+}
+
+.profile-container{
+    padding:40px;
+    min-height:100vh;
+}
+
+/* Back Button */
+
+.back-btn{
+    text-decoration:none;
+    color:#2E2657;
+    font-weight:bold;
+    display:inline-block;
+    margin-bottom:25px;
+    transition:.3s;
+}
+
+.back-btn:hover{
+    color:#7D6BF4;
+}
+
+/* Profile Card */
+
+.profile-card{
+    background:#E0E8FF;
+    max-width:900px;
+    margin:auto;
+    padding:35px;
+    border-radius:16px;
+    box-shadow:0 8px 20px rgba(46,38,87,.12);
+}
+
+/* Header */
+
+.profile-header{
+    display:flex;
+    align-items:center;
+    gap:25px;
+    margin-bottom:35px;
+}
+
+.profile-image{
+    width:100px;
+    height:100px;
+    background:#7D6BF4;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:45px;
+}
+
+.profile-header h2{
+    font-size:32px;
+    color:#2E2657;
+}
+
+.profile-header p{
+    color:#625B7F;
+    margin-top:5px;
+}
+
+/* Details */
+
+.profile-details{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+}
+
+.detail{
+    background:white;
+    padding:18px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(46,38,87,.08);
+}
+
+.detail h4{
+    color:#7D6BF4;
+    margin-bottom:8px;
+}
+
+.detail p{
+    color:#2E2657;
+}
+
+/* Download Button */
+
+.download-btn{
+    margin-top:35px;
+    background:#7D6BF4;
+    color:white;
+    border:none;
+    padding:14px 24px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.download-btn:hover{
+    background:#625B7F;
+}
+
+/* =========================================
+   HR REVIEW SECTION
+========================================= */
+
+.review-section {
+    width: 100%;
+    margin-top: 55px;
+    padding: 30px 35px 35px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(45, 38, 90, 0.08);
+}
+
+/* HR Review heading */
+
+.review-section h3 {
+    margin: 0 0 25px 0;
+    padding: 0;
+    color: #2f2759;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+/* Remarks label */
+
+.review-section label {
+    display: block;
+    margin: 0 0 10px 0;
+    color: #4b4375;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Remarks box */
+
+.review-section textarea {
+    display: block;
+    width: 100%;
+    height: 150px;
+    min-height: 150px;
+    box-sizing: border-box;
+
+    padding: 15px 17px;
+
+    border: 1px solid #d2cee3;
+    border-radius: 10px;
+
+    background: #fafaff;
+
+    color: #29234f;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+
+    resize: vertical;
+    outline: none;
+}
+
+.review-section textarea::placeholder {
+    color: #9994aa;
+}
+
+.review-section textarea:focus {
+    border-color: #7565e8;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(117, 101, 232, 0.12);
+}
+
+/* =========================================
+   REVIEW BUTTONS
+========================================= */
+
+.review-section .review-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 20px;
+
+    width: 100%;
+    margin-top: 28px;
+}
+
+.review-section .review-buttons button {
+    width: 150px;
+    height: 48px;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Shortlist */
+
+.review-section .shortlist-btn {
+    background: #7565e8;
+    color: white;
+}
+
+.review-section .shortlist-btn:hover {
+    background: #6253d0;
+    transform: translateY(-2px);
+}
+
+/* Reject */
+
+.review-section .reject-btn {
+    background: #dc6262;
+    color: white;
+}
+
+.review-section .reject-btn:hover {
+    background: #c94d4d;
+    transform: translateY(-2px);
+}

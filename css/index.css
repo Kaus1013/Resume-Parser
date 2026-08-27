@@ -1,0 +1,77 @@
+.index-page{
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#DEDFE9,#CFCFE8);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.welcome-container{
+    width:580px;
+    background:#E0E8FF;
+    padding:60px 50px;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(46,38,87,.15);
+    text-align:center;
+}
+
+.welcome-container h1{
+    color:#2E2657;
+    font-size:52px;
+    margin-bottom:15px;
+    letter-spacing:4px;
+}
+
+.welcome-container p{
+    color:#625B7F;
+    font-size:18px;
+    margin-bottom:45px;
+}
+
+.login-options{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.login-options button{
+    width:100%;
+    background:white;
+    border:2px solid #7D6BF4;
+    border-radius:14px;
+    padding:22px;
+    text-align:left;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.login-options button:hover{
+    background:#7D6BF4;
+    border-color:#7D6BF4;
+    transform:translateY(-5px);
+    box-shadow:0 10px 20px rgba(125,107,244,.25);
+}
+
+.login-options .title{
+    display:block;
+    font-size:22px;
+    font-weight:bold;
+    color:#2E2657;
+    transition:.3s;
+}
+
+.login-options .subtitle{
+    display:block;
+    margin-top:6px;
+    font-size:15px;
+    color:#625B7F;
+    transition:.3s;
+}
+
+.login-options button:hover .title,
+.login-options button:hover .subtitle{
+    color:white;
+}

@@ -1,0 +1,75 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#DEDFE9,#CFCFE8);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:#2E2657;
+}
+
+/* Login Card */
+
+.login-container{
+    width:100%;
+    max-width:420px;
+    background:#E0E8FF;
+    padding:45px;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(46,38,87,.15);
+}
+
+/* Heading */
+
+.login-container h2{
+    text-align:center;
+    color:#2E2657;
+    margin-bottom:35px;
+    font-size:32px;
+}
+
+/* Input Fields */
+
+.login-container input{
+    width:100%;
+    padding:14px;
+    margin-bottom:20px;
+    border:1px solid #625B7F;
+    border-radius:10px;
+    font-size:15px;
+    background:white;
+    transition:.3s;
+}
+
+.login-container input:focus{
+    outline:none;
+    border-color:#7D6BF4;
+    box-shadow:0 0 8px rgba(125,107,244,.25);
+}
+
+/* Login Button */
+
+.login-container button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#7D6BF4;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.login-container button:hover{
+    background:#625B7F;
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(46,38,87,.18);
+}

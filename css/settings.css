@@ -1,0 +1,118 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* ==============================
+   Settings Page
+============================== */
+
+body{
+    background:#DEDFE9;
+    color:#2E2657;
+}
+
+.settings-container{
+    padding:40px;
+    min-height:100vh;
+}
+
+/* Back Button */
+
+.back-btn{
+    text-decoration:none;
+    color:#2E2657;
+    font-weight:bold;
+    display:inline-block;
+    margin-bottom:25px;
+    transition:.3s;
+}
+
+.back-btn:hover{
+    color:#7D6BF4;
+}
+
+/* Settings Card */
+
+.settings-card{
+    max-width:700px;
+    margin:auto;
+    background:#E0E8FF;
+    padding:35px;
+    border-radius:16px;
+    box-shadow:0 8px 20px rgba(46,38,87,.12);
+}
+
+.settings-card h1{
+    color:#2E2657;
+    margin-bottom:10px;
+}
+
+.settings-card p{
+    color:#625B7F;
+    margin-bottom:30px;
+}
+
+/* Form */
+
+.form-group{
+    margin-bottom:20px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+    color:#2E2657;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"]{
+    width:100%;
+    padding:12px;
+    border:1px solid #625B7F;
+    border-radius:10px;
+    font-size:15px;
+    background:white;
+    transition:.3s;
+}
+
+.form-group input:focus{
+    border-color:#7D6BF4;
+    outline:none;
+    box-shadow:0 0 6px rgba(125,107,244,.3);
+}
+
+/* Checkbox */
+
+.checkbox-group{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.checkbox-group label{
+    margin:0;
+    color:#2E2657;
+}
+
+/* Save Button */
+
+.save-btn{
+    background:#7D6BF4;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.save-btn:hover{
+    background:#625B7F;
+}

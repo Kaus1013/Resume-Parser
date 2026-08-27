@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Parser Dashboard</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <aside class="sidebar">
+
+    <ul>
+
+        <li>
+            <a href="/dashboard" class="active">Dashboard</a>
+        </li>
+
+        <li>
+            <a href="/applications">Applications</a>
+        </li>
+
+        <li>
+            <a href="/reports">Reports</a>
+        </li>
+
+        <li>
+            <a href="/settings">Settings</a>
+        </li>
+
+        <li>
+            <a href="#" onclick="logout()">Logout</a>
+        </li>
+
+    </ul>
+
+</aside>
+
+        <div class="content">
+
+            
+    <header>
+        <h1>Resume Parser</h1>
+
+        <div>
+            <span>🔔</span>
+            <span>Admin</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section>
+
+            <h2>Dashboard</h2>
+
+            <p>Welcome to the Resume Parser Dashboard</p>
+
+    </section>
+
+        <section class="cards">
+
+    <div class="card" id="totalCandidatesCard">
+        <h3>Total Candidates</h3>
+        <p id="totalCandidates">0</p>
+    </div>
+
+    <div class="card" id="shortlistedCard">
+        <h3>Shortlisted</h3>
+        <p id="shortlisted">0</p>
+    </div>
+
+    <div class="card" id="rejectedCard">
+        <h3>Rejected</h3>
+        <p id="rejected">0</p>
+    </div>
+
+    <div class="card" id="pendingReviewCard">
+        <h3>Pending Review</h3>
+        <p id="pendingReview">0</p>
+    </div>
+
+    <div class="card" id="freshersCard">
+    <h3>Freshers</h3>
+    <p id="totalFreshers">0</p>
+</div>
+
+    <div class="card" id="experiencedCard">
+    <h3>Experienced</h3>
+    <p id="totalExperienced">0</p>
+</div>
+
+</section>
+
+         </main>
+
+    </div>
+
+</div>
+
+<script src="js/script.js"></script>
+
+</body>
+
+</html>

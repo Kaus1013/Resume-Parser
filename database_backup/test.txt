@@ -1,0 +1,113 @@
+{
+  "contact": {
+    "name": "Siddharth Kulkarni",
+    "email": "siddharth.kulkarni@example.com",
+    "phone": "+91 9876123456",
+    "linkedin": "https://linkedin.com/in/siddharth-kulkarni",
+    "github": "https://github.com/siddharthk",
+    "portfolio": "https://siddharthkulkarni.dev",
+    "location": "Mumbai, India"
+  },
+  "summary": "Senior Data Engineer with over 6 years of experience designing scalable ETL pipelines, cloud-native data platforms, and real-time analytics solutions using AWS, Spark, Python, and SQL.",
+  "education": [
+    {
+      "degree": "B.Tech Information Technology",
+      "institution": "VJTI Mumbai",
+      "year": 2018,
+      "gpa": "8.6"
+    },
+    {
+      "degree": "Higher Secondary (Science)",
+      "institution": "St. Xavier's Junior College",
+      "year": 2014,
+      "gpa": "91%"
+    }
+  ],
+  "experience": [
+    {
+      "job_title": "Senior Data Engineer",
+      "company": "Accenture",
+      "duration": "May 2022 - Present",
+      "description": [
+        "Designed and maintained ETL pipelines processing over 500 GB of data daily.",
+        "Built scalable Spark applications running on AWS EMR.",
+        "Reduced pipeline execution time by 45% through query optimization.",
+        "Mentored a team of four junior engineers."
+      ]
+    },
+    {
+      "job_title": "Data Engineer",
+      "company": "Tata Consultancy Services",
+      "duration": "Jul 2019 - Apr 2022",
+      "description": [
+        "Developed data ingestion pipelines using Python and Apache Airflow.",
+        "Migrated on-premise data warehouse to Amazon Redshift.",
+        "Automated reporting workflows, reducing manual effort by 70%."
+      ]
+    },
+    {
+      "job_title": "Software Engineer Intern",
+      "company": "Capgemini",
+      "duration": "Jan 2019 - Jun 2019",
+      "description": [
+        "Built internal data validation scripts using Python.",
+        "Created SQL reports for business analysts."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Real-Time Fraud Detection Pipeline",
+      "description": [
+        "Developed Kafka-based streaming pipeline.",
+        "Integrated Spark Structured Streaming for fraud detection.",
+        "Processed more than 50,000 transactions per minute."
+      ]
+    },
+    {
+      "title": "Cloud Data Lake",
+      "description": [
+        "Designed S3-based data lake architecture.",
+        "Implemented Glue crawlers and Athena queries.",
+        "Automated partition management for large datasets."
+      ]
+    },
+    {
+      "title": "Sales Analytics Dashboard",
+      "description": [
+        "Created data warehouse using Snowflake.",
+        "Connected Power BI dashboards.",
+        "Reduced report generation time from hours to minutes."
+      ]
+    }
+  ],
+  "skills": [
+    "Python",
+    "SQL",
+    "Apache Spark",
+    "Apache Airflow",
+    "Kafka",
+    "AWS",
+    "Amazon S3",
+    "Redshift",
+    "Snowflake",
+    "Docker",
+    "Kubernetes",
+    "Git",
+    "Linux",
+    "Power BI",
+    "Pandas"
+  ],
+  "certifications": [
+    "AWS Certified Data Analytics - Specialty",
+    "AWS Certified Solutions Architect - Associate",
+    "Databricks Certified Data Engineer Associate",
+    "Microsoft Azure Data Fundamentals"
+  ],
+  "achievements": [
+    "Received Accenture Excellence Award (2024).",
+    "Reduced cloud infrastructure costs by 30%.",
+    "Speaker at Data Engineering Summit 2023.",
+    "Published technical blogs on distributed data processing."
+  ]
+}

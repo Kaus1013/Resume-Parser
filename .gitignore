@@ -1,0 +1,7 @@
+__pycache__/
+venv/
+resumes/
+sections/
+database/__pycache__/
+tests/
+resume.db
