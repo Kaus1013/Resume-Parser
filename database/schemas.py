@@ -87,4 +87,7 @@ class UserLoginRequest(BaseModel):
 class CandidateStatusRequest(BaseModel):
     status: str
     remarks: str = ""
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
 
