@@ -1,23 +1,22 @@
 from fastapi import FastAPI, Depends,  HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import func
 
 from .DBINIT import get_db
 from .DBINIT import engine
 
 from .schemas import UserRequest
 from .schemas import SkillRequest
+from .schemas import EducationListRequest, ExperienceListRequest
+from .schemas import ProjectListRequest
+from .schemas import UserCreateRequest
+from .schemas import CandidateStatusRequest
 
 from .models import Base
 from .models import Candidate
 from .models import Skill
-from .models import Education, Experience, Project
-from .schemas import EducationListRequest, ExperienceListRequest
-from .schemas import ProjectListRequest
 
-from .schemas import UserCreateRequest
 from .crud import create_user
-
+from .crud import update_candidate_status
 from .crud import (create_candidate,
                    create_candidate_profile,
                    get_candidate_by_id,
@@ -26,7 +25,7 @@ from .crud import (create_candidate,
                    add_education,get_education,
                    add_experience,get_experience ,
                    add_projects, get_projects,
-                   get_candidate_profile,
+                   get_candidate_profile, get_all_candidates,
                    )
 
 from .dashboard import router as dashboard_router
@@ -53,9 +52,8 @@ def health_check(db: Session = Depends(get_db)):
       
 @app.get("/candidate")
 def get_candidates(db: Session = Depends(get_db)):
+    return get_all_candidates(db) 
 
-    candidates = db.query(Candidate).all()
-    return candidates   
 
 @app.get("/candidate/{candidate_id}")
 def get_candidate(
@@ -154,7 +152,6 @@ def add_candidate_education(
         request.education
     )
 
-from .crud import get_education
 
 @app.get("/candidate/{candidate_id}/education")
 def get_candidate_education(
@@ -256,4 +253,29 @@ def add_user(user: UserCreateRequest, db: Session = Depends(get_db)):
     return {
         "message": "User created successfully",
         "user": new_user.username
+    }
+
+@app.put("/candidate/{candidate_id}/status")
+def change_candidate_status(
+    candidate_id: int,
+    request: CandidateStatusRequest,
+    db: Session = Depends(get_db)
+):
+
+    candidate = update_candidate_status(
+        db,
+        candidate_id,
+        request.status,
+        request.remarks
+    )
+
+    if candidate is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Candidate Not Found"
+        )
+
+    return {
+        "message": "Candidate status updated successfully",
+        "candidate": candidate
     }

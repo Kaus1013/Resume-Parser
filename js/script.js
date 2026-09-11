@@ -170,11 +170,16 @@ const pagination = document.getElementById("pagination");
 let currentPage = 1;
 const candidatesPerPage = 5;
 
-// Stores candidate IDs matching the skill search
+let allCandidates = [];
 let skillMatchingIds = null;
 
+let parsingStatusFilter = "";
+let parsingStatusMap = new Map();
 
-// Load candidates when Applications page is opened
+// ===============================
+// Load Applications
+// ===============================
+
 if (applicationsBody) {
     loadCandidates();
 }
@@ -188,15 +193,35 @@ async function loadCandidates() {
 
     try {
 
-        const response = await fetch(
-            "http://127.0.0.1:8000/candidates"
-        );
+        console.log("Loading candidates...");
+
+        const response = await fetch("/candidates");
+
+        console.log("Candidate API status:", response.status);
+
+        if (!response.ok) {
+            throw new Error(
+                `Candidate API failed: ${response.status}`
+            );
+        }
 
         const candidates = await response.json();
 
-        displayCandidates(candidates);
+        console.log("Candidates received:", candidates);
 
-        // Read filters sent from Dashboard
+        if (!Array.isArray(candidates)) {
+            throw new Error("Candidate API did not return an array.");
+        }
+
+        allCandidates = candidates;
+
+        // ===============================
+// Load Resume Parsing Statuses
+// ===============================
+
+await loadParsingStatuses(candidates);
+
+        // Read filters from URL
         const params =
             new URLSearchParams(window.location.search);
 
@@ -205,14 +230,73 @@ async function loadCandidates() {
 
         const experienceParam =
             params.get("experience");
+        const parsingParam =
+    params.get("parsing");
 
-        if (statusParam) {
+if (parsingParam) {
+
+    parsingStatusFilter =
+        parsingParam;
+
+}
+const skillParam =
+    params.get("skill");
+
+if (skillParam) {
+
+    const skillResponse =
+        await fetch(
+            `/dashboard/search-skill/${encodeURIComponent(skillParam)}`
+        );
+
+    if (skillResponse.ok) {
+
+        const skillCandidates =
+            await skillResponse.json();
+
+        skillMatchingIds =
+            new Set(
+                skillCandidates.map(
+                    candidate => candidate.id
+                )
+            );
+
+    }
+
+}
+        if (statusParam && statusFilter) {
+
             statusFilter.value = statusParam;
+
         }
 
-        if (experienceParam) {
-            experienceFilter.value = experienceParam;
+        if (experienceParam && experienceFilter) {
+
+            // Dashboard sends "Experienced"
+            // but the Applications HTML currently
+            // does not have this option.
+            if (experienceParam === "Experienced") {
+
+                const option =
+                    Array.from(
+                        experienceFilter.options
+                    ).find(
+                        option => option.value === "Experienced"
+                    );
+
+                if (option) {
+                    experienceFilter.value = "Experienced";
+                }
+
+            } else {
+
+                experienceFilter.value = experienceParam;
+
+            }
+
         }
+
+        displayCandidates(candidates);
 
         applyFilters();
 
@@ -223,10 +307,146 @@ async function loadCandidates() {
             error
         );
 
+        applicationsBody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center; padding:25px;">
+                    Unable to load candidates.
+                    Please check the backend server.
+                </td>
+            </tr>
+        `;
+
     }
+
 }
 
+// ===============================
+// Load Resume Parsing Status
+// ===============================
 
+async function loadParsingStatuses(candidates) {
+
+    parsingStatusMap.clear();
+
+    for (const candidate of candidates) {
+
+        try {
+
+            const response = await fetch(
+                `/candidate/${candidate.id}/profile`
+            );
+
+            // If profile cannot be loaded → failed
+            if (!response.ok) {
+
+                parsingStatusMap.set(
+                    candidate.id,
+                    "parsing-failed"
+                );
+
+                continue;
+            }
+
+            const profile = await response.json();
+
+            const candidateData =
+                profile.candidate || {};
+
+            const education =
+                profile.education || [];
+
+            const experience =
+                profile.experience || [];
+
+            const skills =
+                profile.skills || [];
+
+
+            // Check extracted fields
+
+            const hasName =
+                !!candidateData.name &&
+                String(candidateData.name).trim() !== "";
+
+            const hasEmail =
+                !!candidateData.email &&
+                String(candidateData.email).trim() !== "";
+
+            const hasPhone =
+                !!candidateData.phone &&
+                String(candidateData.phone).trim() !== "";
+
+            const hasEducation =
+                education.length > 0;
+
+            const hasExperience =
+                experience.length > 0;
+
+            const hasSkills =
+                skills.length > 0;
+
+
+            const extractedFields = [
+                hasName,
+                hasEmail,
+                hasPhone,
+                hasEducation,
+                hasExperience,
+                hasSkills
+            ];
+
+            const extractedCount =
+                extractedFields.filter(Boolean).length;
+
+
+            // Determine parsing status
+
+            if (extractedCount === 6) {
+
+                parsingStatusMap.set(
+                    candidate.id,
+                    "successfully-parsed"
+                );
+
+            }
+            else if (extractedCount > 0) {
+
+                parsingStatusMap.set(
+                    candidate.id,
+                    "partially-parsed"
+                );
+
+            }
+            else {
+
+                parsingStatusMap.set(
+                    candidate.id,
+                    "parsing-failed"
+                );
+
+            }
+
+        }
+        catch (error) {
+
+            console.error(
+                `Error checking parsing status for candidate ${candidate.id}:`,
+                error
+            );
+
+            parsingStatusMap.set(
+                candidate.id,
+                "parsing-failed"
+            );
+
+        }
+    }
+
+    console.log(
+        "Parsing Status Map:",
+        parsingStatusMap
+    );
+}
 // ===============================
 // Display Candidates
 // ===============================
@@ -234,6 +454,19 @@ async function loadCandidates() {
 function displayCandidates(candidates) {
 
     applicationsBody.innerHTML = "";
+
+    if (!candidates || candidates.length === 0) {
+
+        applicationsBody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center; padding:25px;">
+                    No candidates found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
 
     candidates.forEach(candidate => {
 
@@ -246,24 +479,31 @@ function displayCandidates(candidates) {
         const row =
             document.createElement("tr");
 
-        // Store candidate ID on the row
         row.dataset.candidateId =
             candidate.id;
 
         row.innerHTML = `
-            <td>${candidate.name || "-"}</td>
+            <td>
+                ${candidate.name || "-"}
+            </td>
 
             <td>
                 ${candidate.experience || "Fresher"}
             </td>
 
-            <td>${status}</td>
+            <td>
+                ${status}
+            </td>
 
-            <td>${remarks}</td>
+            <td>
+                ${remarks}
+            </td>
 
             <td>
                 <a href="/candidate-profile?id=${candidate.id}">
-                    <button type="button">View</button>
+                    <button type="button">
+                        View
+                    </button>
                 </a>
             </td>
         `;
@@ -276,40 +516,72 @@ function displayCandidates(candidates) {
 
 
 // ===============================
-// Apply All Filters
+// Apply Filters
 // ===============================
+
 function applyFilters() {
 
+    if (!applicationsBody) {
+        return;
+    }
+
     const searchValue =
-        searchInput.value.toLowerCase().trim();
+        searchInput
+            ? searchInput.value.toLowerCase().trim()
+            : "";
+
+    const skillValue =
+        skillsFilter
+            ? skillsFilter.value.toLowerCase().trim()
+            : "";
 
     const experienceValue =
-        experienceFilter.value;
+        experienceFilter
+            ? experienceFilter.value
+            : "";
 
     const statusValue =
-        statusFilter.value;
+        statusFilter
+            ? statusFilter.value
+            : "";
 
     const rows =
-        Array.from(applicationsBody.querySelectorAll("tr"));
+        Array.from(
+            applicationsBody.querySelectorAll("tr")
+        );
 
-    // First determine which rows match the filters
     const matchingRows = [];
 
     rows.forEach(row => {
 
-        const candidate =
-            row.cells[0].textContent.toLowerCase();
+        if (!row.cells || row.cells.length < 5) {
+            return;
+        }
+
+        const candidateName =
+            row.cells[0]
+                .textContent
+                .toLowerCase()
+                .trim();
 
         const experience =
-            row.cells[1].textContent.trim();
+            row.cells[1]
+                .textContent
+                .trim();
 
         const status =
-            row.cells[2].textContent.trim();
+            row.cells[2]
+                .textContent
+                .trim();
 
+        const candidateId =
+    Number(row.dataset.candidateId);
+
+        // Search
         const matchesSearch =
-            candidate.includes(searchValue);
+            candidateName.includes(searchValue);
 
-        // Skill filter
+        // Skill
         let matchesSkill = true;
 
         if (skillMatchingIds !== null) {
@@ -319,9 +591,10 @@ function applyFilters() {
 
             matchesSkill =
                 skillMatchingIds.has(candidateId);
+
         }
 
-        // Experience filter
+        // Experience
         let matchesExperience = true;
 
         if (experienceValue === "Fresher") {
@@ -329,60 +602,60 @@ function applyFilters() {
             matchesExperience =
                 experience === "Fresher";
 
-        } else if (experienceValue === "Experienced") {
+        }
+
+        else if (experienceValue === "Experienced") {
 
             matchesExperience =
                 experience !== "Fresher";
 
-        } else if (experienceValue === "1-3 Years") {
-
-            const years = parseInt(experience);
-
-            matchesExperience =
-                !isNaN(years) &&
-                years >= 1 &&
-                years <= 3;
-
-        } else if (experienceValue === "3+ Years") {
-
-            const years = parseInt(experience);
-
-            matchesExperience =
-                !isNaN(years) &&
-                years >= 3;
         }
 
-        // Status filter
+        // Status
         const matchesStatus =
             statusValue === "" ||
             status === statusValue;
+
+// Resume Parsing Status
+const candidateParsingStatus =
+    parsingStatusMap.get(candidateId);
+
+const matchesParsingStatus =
+    parsingStatusFilter === "" ||
+    candidateParsingStatus === parsingStatusFilter;
 
         if (
             matchesSearch &&
             matchesSkill &&
             matchesExperience &&
-            matchesStatus
+            matchesStatus &&
+            matchesParsingStatus
         ) {
+
             matchingRows.push(row);
+
         }
 
     });
 
 
-    // Make all rows invisible first
+    // Hide every row
     rows.forEach(row => {
         row.style.display = "none";
     });
 
 
-    // Calculate pagination
+    // Pagination
     const totalPages =
         Math.ceil(
-            matchingRows.length / candidatesPerPage
+            matchingRows.length /
+            candidatesPerPage
         );
 
-    // Make sure current page is valid
-    if (currentPage > totalPages && totalPages > 0) {
+    if (
+        currentPage > totalPages &&
+        totalPages > 0
+    ) {
         currentPage = totalPages;
     }
 
@@ -392,13 +665,14 @@ function applyFilters() {
 
 
     const startIndex =
-        (currentPage - 1) * candidatesPerPage;
+        (currentPage - 1) *
+        candidatesPerPage;
 
     const endIndex =
-        startIndex + candidatesPerPage;
+        startIndex +
+        candidatesPerPage;
 
 
-    // Show only rows for current page
     matchingRows
         .slice(startIndex, endIndex)
         .forEach(row => {
@@ -411,6 +685,11 @@ function applyFilters() {
     createPagination(totalPages);
 
 }
+
+
+// ===============================
+// Pagination
+// ===============================
 
 function createPagination(totalPages) {
 
@@ -425,11 +704,12 @@ function createPagination(totalPages) {
     }
 
 
-    // Previous button
+    // Previous
     const previousButton =
         document.createElement("button");
 
-    previousButton.textContent = "Previous";
+    previousButton.textContent =
+        "Previous";
 
     previousButton.disabled =
         currentPage === 1;
@@ -449,7 +729,9 @@ function createPagination(totalPages) {
         }
     );
 
-    pagination.appendChild(previousButton);
+    pagination.appendChild(
+        previousButton
+    );
 
 
     // Page numbers
@@ -462,10 +744,15 @@ function createPagination(totalPages) {
         const pageButton =
             document.createElement("button");
 
-        pageButton.textContent = page;
+        pageButton.textContent =
+            page;
 
         if (page === currentPage) {
-            pageButton.classList.add("active");
+
+            pageButton.classList.add(
+                "active"
+            );
+
         }
 
         pageButton.addEventListener(
@@ -479,15 +766,19 @@ function createPagination(totalPages) {
             }
         );
 
-        pagination.appendChild(pageButton);
+        pagination.appendChild(
+            pageButton
+        );
+
     }
 
 
-    // Next button
+    // Next
     const nextButton =
         document.createElement("button");
 
-    nextButton.textContent = "Next";
+    nextButton.textContent =
+        "Next";
 
     nextButton.disabled =
         currentPage === totalPages;
@@ -496,7 +787,9 @@ function createPagination(totalPages) {
         "click",
         function () {
 
-            if (currentPage < totalPages) {
+            if (
+                currentPage < totalPages
+            ) {
 
                 currentPage++;
 
@@ -507,9 +800,12 @@ function createPagination(totalPages) {
         }
     );
 
-    pagination.appendChild(nextButton);
+    pagination.appendChild(
+        nextButton
+    );
 
 }
+
 
 // ===============================
 // Skill Filter
@@ -517,16 +813,21 @@ function createPagination(totalPages) {
 
 async function filterBySkill() {
 
+    if (!skillsFilter) {
+        return;
+    }
+
     const skill =
         skillsFilter.value
             .trim();
 
 
-    // If skill box is empty,
-    // remove skill filtering
+    // Empty skill
     if (!skill) {
 
         skillMatchingIds = null;
+
+        currentPage = 1;
 
         applyFilters();
 
@@ -538,24 +839,20 @@ async function filterBySkill() {
 
         const response =
             await fetch(
-                `http://127.0.0.1:8000/dashboard/search-skill/${encodeURIComponent(skill)}`
+                `/dashboard/search-skill/${encodeURIComponent(skill)}`
             );
-
 
         if (!response.ok) {
 
             throw new Error(
-                "Skill search failed"
+                `Skill search failed: ${response.status}`
             );
 
         }
 
-
         const candidates =
             await response.json();
 
-
-        // Store IDs of matching candidates
         skillMatchingIds =
             new Set(
                 candidates.map(
@@ -563,10 +860,9 @@ async function filterBySkill() {
                 )
             );
 
+        currentPage = 1;
 
-        // Apply skill + other filters
         applyFilters();
-
 
     } catch (error) {
 
@@ -587,10 +883,13 @@ async function filterBySkill() {
 if (searchInput) {
 
     searchInput.addEventListener(
-        "keyup",
+        "input",
         function () {
+
             currentPage = 1;
+
             applyFilters();
+
         }
     );
 
@@ -600,10 +899,11 @@ if (searchInput) {
 if (skillsFilter) {
 
     skillsFilter.addEventListener(
-        "keyup",
+        "input",
         async function () {
-            currentPage = 1;
+
             await filterBySkill();
+
         }
     );
 
@@ -615,8 +915,11 @@ if (experienceFilter) {
     experienceFilter.addEventListener(
         "change",
         function () {
+
             currentPage = 1;
+
             applyFilters();
+
         }
     );
 
@@ -628,13 +931,15 @@ if (statusFilter) {
     statusFilter.addEventListener(
         "change",
         function () {
+
             currentPage = 1;
+
             applyFilters();
+
         }
     );
 
 }
-
 // ===============================
 // Candidate Profile
 // ===============================
@@ -994,7 +1299,7 @@ async function updateCandidateStatus(status) {
     try {
 
         const response = await fetch(
-            `http://127.0.0.1:8000/auth/candidate/${id}/status`,
+            `http://127.0.0.1:8000/candidate/${id}/status`,
             {
                 method: "PUT",
 
@@ -1264,17 +1569,18 @@ if (experiencedCard) {
 // ============================================
 // REPORTS - REAL CANDIDATE DATA
 // ============================================
-
 async function loadReportsData() {
 
     // Only run this on Reports page
-    if (!document.getElementById("totalCandidates")) {
+    if (!document.getElementById("exportReport")) {
         return;
     }
 
     try {
 
-        const response = await fetch("/candidates");
+        const response = await fetch(
+    "http://127.0.0.1:8000/candidates"
+);
         const candidates = await response.json();
 
         const total = candidates.length;
@@ -1452,44 +1758,228 @@ const freshers = total - experienced;
         document.getElementById("rejectedProgress").style.width =
             rejectedPercentage + "%";
 
+// -----------------------------
+// RESUME PROCESSING
+// -----------------------------
+
+const processedCount = candidates.length;
+
+let successfulCount = 0;
+let partialCount = 0;
+let failedCount = 0;
+
+let nameCount = 0;
+let emailCount = 0;
+let phoneCount = 0;
+let educationCount = 0;
+let experienceCount = 0;
+let skillsCount = 0;
+
+
+// Check every candidate profile
+for (const candidate of candidates) {
+
+    try {
+
+        const profileResponse = await fetch(
+            `/candidate/${candidate.id}/profile`
+        );
+
+        if (!profileResponse.ok) {
+            failedCount++;
+            continue;
+        }
+
+        const profile = await profileResponse.json();
+
+        const candidateData =
+            profile.candidate || {};
+
+        const education =
+            profile.education || [];
+
+        const experience =
+            profile.experience || [];
+
+        const skills =
+            profile.skills || [];
+
+        const extraInfo =
+            profile.extra_info || null;
+
 
         // -----------------------------
-        // RESUME PROCESSING
+        // Check extracted fields
         // -----------------------------
 
-        document.getElementById("processedResumes").textContent =
-            total;
+        const hasName =
+            !!candidateData.name &&
+            candidateData.name.trim() !== "";
 
-        document.getElementById("successfulResumes").textContent =
-            total;
+        const hasEmail =
+            !!candidateData.email &&
+            candidateData.email.trim() !== "";
 
-        document.getElementById("failedResumes").textContent =
-            0;
+        const hasPhone =
+            !!candidateData.phone &&
+            candidateData.phone.trim() !== "";
 
+        const hasEducation =
+            education.length > 0;
 
-        // Basic extraction statistics
-        document.getElementById("nameExtraction").textContent =
-            total > 0 ? "100%" : "0%";
+const isFresher =
+    candidate.experience === null ||
+    candidate.experience === undefined ||
+    String(candidate.experience).toLowerCase().trim() === "" ||
+    String(candidate.experience).toLowerCase().trim() === "fresher" ||
+    String(candidate.experience).trim() === "0";
 
-        document.getElementById("emailExtraction").textContent =
-            total > 0 ? "100%" : "0%";
+const hasExperience =
+    experience.length > 0 || isFresher;
 
-        document.getElementById("phoneExtraction").textContent =
-            total > 0 ? "100%" : "0%";
-
-        document.getElementById("educationExtraction").textContent =
-            total > 0 ? "100%" : "0%";
-
-        document.getElementById("experienceExtraction").textContent =
-            total > 0 ? "100%" : "0%";
-
-        document.getElementById("skillsExtraction").textContent =
-            total > 0 ? "100%" : "0%";
+        const hasSkills =
+            skills.length > 0;
 
 
-        console.log("Reports loaded:", candidates);
+        // -----------------------------
+        // Extraction counts
+        // -----------------------------
+
+        if (hasName) {
+            nameCount++;
+        }
+
+        if (hasEmail) {
+            emailCount++;
+        }
+
+        if (hasPhone) {
+            phoneCount++;
+        }
+
+        if (hasEducation) {
+            educationCount++;
+        }
+
+        if (hasExperience) {
+            experienceCount++;
+        }
+
+        if (hasSkills) {
+            skillsCount++;
+        }
+
+
+        // -----------------------------
+        // Determine parsing status
+        // -----------------------------
+
+        const extractedFields = [
+            hasName,
+            hasEmail,
+            hasPhone,
+            hasEducation,
+            hasExperience,
+            hasSkills
+        ];
+
+        const extractedCount =
+            extractedFields.filter(Boolean).length;
+
+
+        if (extractedCount === 6) {
+
+            successfulCount++;
+
+        } else if (extractedCount > 0) {
+
+            partialCount++;
+
+        } else {
+
+            failedCount++;
+
+        }
 
     } catch (error) {
+
+        console.error(
+            `Error checking candidate ${candidate.id}:`,
+            error
+        );
+
+        failedCount++;
+    }
+}
+
+
+// -----------------------------
+// Display Resume Counts
+// -----------------------------
+
+document.getElementById("processedResumes").textContent =
+    processedCount;
+
+document.getElementById("successfulResumes").textContent =
+    successfulCount;
+
+document.getElementById("partialResumes").textContent =
+    partialCount;
+
+document.getElementById("failedResumes").textContent =
+    failedCount;
+
+
+// -----------------------------
+// Extraction Percentages
+// -----------------------------
+
+function extractionPercentage(count) {
+
+    if (processedCount === 0) {
+        return "0%";
+    }
+
+    return Math.round(
+        (count / processedCount) * 100
+    ) + "%";
+}
+
+
+document.getElementById("nameExtraction").textContent =
+    extractionPercentage(nameCount);
+
+document.getElementById("emailExtraction").textContent =
+    extractionPercentage(emailCount);
+
+document.getElementById("phoneExtraction").textContent =
+    extractionPercentage(phoneCount);
+
+document.getElementById("educationExtraction").textContent =
+    extractionPercentage(educationCount);
+
+document.getElementById("experienceExtraction").textContent =
+    extractionPercentage(experienceCount);
+
+document.getElementById("skillsExtraction").textContent =
+    extractionPercentage(skillsCount);
+
+
+console.log("Resume Processing:", {
+    processed: processedCount,
+    successful: successfulCount,
+    partial: partialCount,
+    failed: failedCount,
+    extraction: {
+        name: nameCount,
+        email: emailCount,
+        phone: phoneCount,
+        education: educationCount,
+        experience: experienceCount,
+        skills: skillsCount
+    }
+});
+}  catch (error) {
 
         console.error(
             "Error loading Reports data:",
@@ -1497,8 +1987,95 @@ const freshers = total - experienced;
         );
 
     }
-}
 
+}   // closes loadReportsData()
+
+// ============================================
+// EXPORT REPORT AS PDF
+// ============================================
+
+async function exportReportAsPDF() {
+
+    const report = document.querySelector(".reports-card");
+
+    if (!report) {
+        console.error("Reports section not found.");
+        return;
+    }
+
+    const button = document.getElementById("exportReport");
+
+    try {
+
+        // Temporarily change button text
+        if (button) {
+            button.textContent = "Generating PDF...";
+            button.disabled = true;
+        }
+
+        const options = {
+
+            margin: 0.3,
+
+            filename: "Resume_Parser_Report.pdf",
+
+            image: {
+                type: "jpeg",
+                quality: 0.98
+            },
+
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff"
+            },
+
+            jsPDF: {
+                unit: "in",
+                format: "a4",
+                orientation: "portrait"
+            }
+
+        };
+
+        await html2pdf()
+            .set(options)
+            .from(report)
+            .save();
+
+    } catch (error) {
+
+        console.error(
+            "Error exporting report:",
+            error
+        );
+
+        alert("Unable to generate the PDF.");
+
+    } finally {
+
+        if (button) {
+            button.textContent = "Export Report";
+            button.disabled = false;
+        }
+
+    }
+}
+document.addEventListener("DOMContentLoaded", function () {
+
+    const exportButton =
+        document.getElementById("exportReport");
+
+    if (exportButton) {
+
+        exportButton.addEventListener(
+            "click",
+            exportReportAsPDF
+        );
+
+    }
+
+});
 
 // ============================================
 // REPORT CARD NAVIGATION
@@ -1522,3 +2099,531 @@ function openApplications(status) {
 
 // Load Reports data
 loadReportsData();
+
+// ============================================
+// REPORTS - REQUIRED SKILLS
+// ============================================
+
+const addSkillBtn = document.getElementById("addSkillBtn");
+const addSkillForm = document.getElementById("addSkillForm");
+const skillInput = document.getElementById("skillInput");
+const saveSkillBtn = document.getElementById("saveSkillBtn");
+const cancelSkillBtn = document.getElementById("cancelSkillBtn");
+const skillTags = document.getElementById("skillTags");
+
+
+// Store required skills in browser
+let requiredSkills =
+    JSON.parse(localStorage.getItem("requiredSkills")) || [];
+
+
+// ============================================
+// SHOW REQUIRED SKILL FORM
+// ============================================
+
+if (addSkillBtn) {
+
+    addSkillBtn.addEventListener("click", function () {
+
+        addSkillForm.style.display = "flex";
+
+        skillInput.focus();
+
+    });
+
+}
+
+
+// ============================================
+// CANCEL ADD SKILL
+// ============================================
+
+if (cancelSkillBtn) {
+
+    cancelSkillBtn.addEventListener("click", function () {
+
+        skillInput.value = "";
+
+        addSkillForm.style.display = "none";
+
+    });
+
+}
+
+
+// ============================================
+// DISPLAY REQUIRED SKILLS
+// ============================================
+
+function displayRequiredSkills() {
+
+    if (!skillTags) {
+        return;
+    }
+
+    skillTags.innerHTML = "";
+
+    requiredSkills.forEach(skill => {
+
+        const tag = document.createElement("span");
+
+        tag.className = "skill-tag";
+
+        tag.innerHTML = `
+            ${skill}
+            <button type="button"
+                    class="remove-skill"
+                    data-skill="${skill}">
+                ×
+            </button>
+        `;
+
+        skillTags.appendChild(tag);
+
+    });
+
+}
+
+
+// ============================================
+// SAVE REQUIRED SKILL
+// ============================================
+
+if (saveSkillBtn) {
+
+    saveSkillBtn.addEventListener("click", function () {
+
+        const skill =
+            skillInput.value.trim();
+
+        if (!skill) {
+
+            alert("Please enter a skill.");
+
+            return;
+
+        }
+
+        const alreadyExists =
+            requiredSkills.some(
+                existingSkill =>
+                    existingSkill.toLowerCase() ===
+                    skill.toLowerCase()
+            );
+
+        if (alreadyExists) {
+
+            alert("This skill has already been added.");
+
+            return;
+
+        }
+
+        requiredSkills.push(skill);
+
+        localStorage.setItem(
+            "requiredSkills",
+            JSON.stringify(requiredSkills)
+        );
+
+        skillInput.value = "";
+
+        addSkillForm.style.display = "none";
+
+        displayRequiredSkills();
+
+        loadSkillAvailability();
+
+        loadSkillMatching();
+
+    });
+
+}
+
+
+// ============================================
+// REMOVE REQUIRED SKILL
+// ============================================
+
+if (skillTags) {
+
+    skillTags.addEventListener("click", function (event) {
+
+        if (!event.target.classList.contains("remove-skill")) {
+            return;
+        }
+
+        const skill =
+            event.target.dataset.skill;
+
+        requiredSkills =
+            requiredSkills.filter(
+                item => item !== skill
+            );
+
+        localStorage.setItem(
+            "requiredSkills",
+            JSON.stringify(requiredSkills)
+        );
+
+        displayRequiredSkills();
+
+        loadSkillAvailability();
+
+        loadSkillMatching();
+
+    });
+
+}
+
+
+// ============================================
+// SKILL AVAILABILITY
+// ============================================
+
+async function loadSkillAvailability() {
+
+    const container =
+        document.getElementById("skillAvailability");
+
+    if (!container) {
+        return;
+    }
+
+    if (requiredSkills.length === 0) {
+
+        container.innerHTML =
+            "<p>No required skills added yet.</p>";
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/dashboard/skill-count"
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `Skill API failed: ${response.status}`
+            );
+        }
+
+        const skillData =
+            await response.json();
+
+        container.innerHTML = "";
+
+        requiredSkills.forEach(requiredSkill => {
+
+            const match =
+                skillData.find(item =>
+                    String(item.skill)
+                        .toLowerCase()
+                        .trim() ===
+                    requiredSkill.toLowerCase().trim()
+                );
+
+            const count =
+                match ? match.count : 0;
+
+            const skillRow =
+    document.createElement("div");
+
+skillRow.className =
+    "skill-availability-item clickable-skill";
+
+skillRow.dataset.skill =
+    requiredSkill;
+
+skillRow.innerHTML = `
+    <span>${requiredSkill}</span>
+    <strong>${count}</strong>
+`;
+
+skillRow.addEventListener("click", function () {
+
+    const skill =
+        this.dataset.skill;
+
+    window.location.href =
+        "/applications?skill=" +
+        encodeURIComponent(skill);
+
+});
+
+container.appendChild(skillRow);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Error loading skill availability:",
+            error
+        );
+
+        container.innerHTML =
+            "<p>Unable to load skill availability.</p>";
+
+    }
+
+}
+
+
+// ============================================
+// CANDIDATE SKILL MATCHING
+// ============================================
+
+async function loadSkillMatching() {
+
+    const matchingElement =
+        document.getElementById("matchingCandidates");
+
+    const partialElement =
+        document.getElementById("partialMatchingCandidates");
+
+    if (!matchingElement || !partialElement) {
+        return;
+    }
+
+    // No required skills
+    if (requiredSkills.length === 0) {
+
+        matchingElement.textContent = "0";
+        partialElement.textContent = "0";
+
+        return;
+    }
+
+    try {
+
+        // Get all candidates
+        const response =
+            await fetch("/candidates");
+
+        if (!response.ok) {
+            throw new Error(
+                `Candidates API failed: ${response.status}`
+            );
+        }
+
+        const candidates =
+            await response.json();
+
+        let fullMatches = 0;
+        let partialMatches = 0;
+
+        // Check every candidate
+        for (const candidate of candidates) {
+
+            try {
+
+                // Get ONLY this candidate's skills
+                const skillsResponse =
+                    await fetch(
+                        `/candidate/${candidate.id}/skills`
+                    );
+
+                if (!skillsResponse.ok) {
+                    continue;
+                }
+
+                const skills =
+                    await skillsResponse.json();
+
+                // Convert candidate skills to lowercase
+                const candidateSkills =
+                    skills.map(skill =>
+                        String(skill.skill)
+                            .toLowerCase()
+                            .trim()
+                    );
+
+                // Find matching required skills
+                const matchedSkills =
+                    requiredSkills.filter(
+                        requiredSkill =>
+                            candidateSkills.includes(
+                                String(requiredSkill)
+                                    .toLowerCase()
+                                    .trim()
+                            )
+                    );
+
+                // ALL required skills matched
+                if (
+                    matchedSkills.length ===
+                    requiredSkills.length
+                ) {
+
+                    fullMatches++;
+
+                }
+
+                // SOME but not all matched
+                else if (
+                    matchedSkills.length > 0
+                ) {
+
+                    partialMatches++;
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    `Error loading skills for candidate ${candidate.id}:`,
+                    error
+                );
+
+            }
+
+        }
+
+        // Display results
+        matchingElement.textContent =
+            fullMatches;
+
+        partialElement.textContent =
+            partialMatches;
+
+        console.log(
+            "Required Skills:",
+            requiredSkills
+        );
+
+        console.log(
+            "Full Matches:",
+            fullMatches
+        );
+
+        console.log(
+            "Partial Matches:",
+            partialMatches
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Error loading candidate skill matching:",
+            error
+        );
+
+        matchingElement.textContent = "0";
+        partialElement.textContent = "0";
+    }
+}
+
+// ============================================
+// INITIALIZE REPORT SKILLS
+// ============================================
+
+if (document.getElementById("exportReport")) {
+
+    displayRequiredSkills();
+
+    loadSkillAvailability();
+
+    loadSkillMatching();
+
+}
+// ===============================
+// REPORT CARD NAVIGATION
+// ===============================
+
+function openApplications(filter) {
+
+    if (filter === "all") {
+
+        window.location.href =
+            "/applications";
+
+        return;
+    }
+
+
+    if (filter === "Shortlisted") {
+
+        window.location.href =
+            "/applications?status=Shortlisted";
+
+        return;
+    }
+
+
+    if (filter === "Pending") {
+
+        window.location.href =
+            "/applications?status=Pending Review";
+
+        return;
+    }
+
+
+    if (filter === "Rejected") {
+
+        window.location.href =
+            "/applications?status=Rejected";
+
+        return;
+    }
+
+
+    // Resume parsing filters
+
+    if (filter === "successfully-parsed") {
+
+        window.location.href =
+            "/applications?parsing=successfully-parsed";
+
+        return;
+    }
+
+
+    if (filter === "partially-parsed") {
+
+        window.location.href =
+            "/applications?parsing=partially-parsed";
+
+        return;
+    }
+
+
+    if (filter === "parsing-failed") {
+
+        window.location.href =
+            "/applications?parsing=parsing-failed";
+
+        return;
+    }
+
+}
+// ============================================
+// SIDEBAR TOGGLE
+// ============================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const hamburgerBtn =
+        document.getElementById("hamburgerBtn");
+
+    const sidebar =
+        document.getElementById("sidebar");
+
+    if (hamburgerBtn && sidebar) {
+
+        hamburgerBtn.addEventListener(
+            "click",
+            function () {
+
+                sidebar.classList.toggle("open");
+
+            }
+        );
+
+    }
+
+});

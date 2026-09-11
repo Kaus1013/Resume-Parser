@@ -7,7 +7,6 @@ from .models import Education
 from .models import Experience
 from .models import Project
 
-from .models import Candidate, Skill
 
 def total_candidates(db: Session):
 
@@ -59,8 +58,8 @@ def search_by_skill(
             Candidate.id == Skill.candidate_id
         )
         .filter(
-           func.lower(Skill.skill) == skill_name.lower()
-        )
+    func.lower(Skill.skill).contains(skill_name.lower())
+)
         .all()
     )
 def search_by_degree(db: Session, degree: str):
@@ -93,7 +92,9 @@ def search_by_technology(db: Session, technology: str):
     return (
         db.query(Candidate)
         .join(Project)
-        .filter(func.lower(Project.technology).contains(technology).lower())
+        .filter(
+    func.lower(Project.technology).contains(technology.lower())
+)
         .all()
     )
 
@@ -116,70 +117,7 @@ def skill_count(db: Session):
     }
     for row in rows
 ]                     
-def get_all_candidates(db: Session):
 
-    return db.query(Candidate).all()
-
-def total_shortlisted(db: Session):
-    total = db.query(Candidate).filter(
-        Candidate.status == "Shortlisted"
-    ).count()
-
-    return {
-        "shortlisted": total
-    }
-
-
-def total_rejected(db: Session):
-    total = db.query(Candidate).filter(
-        Candidate.status == "Rejected"
-    ).count()
-
-    return {
-        "rejected": total
-    }
-
-
-def total_pending_review(db: Session):
-    total = db.query(Candidate).filter(
-        Candidate.status == "Pending Review"
-    ).count()
-
-    return {
-        "pending_review": total
-    }
-
-
-def total_freshers(db: Session):
-    total = (
-        db.query(Candidate)
-        .outerjoin(
-            Experience,
-            Candidate.id == Experience.candidate_id
-        )
-        .filter(Experience.id == None)
-        .count()
-    )
-
-    return {
-        "freshers": total
-    }
-
-
-def total_experienced(db: Session):
-    total = (
-        db.query(Candidate)
-        .join(
-            Experience,
-            Candidate.id == Experience.candidate_id
-        )
-        .distinct()
-        .count()
-    )
-
-    return {
-        "experienced": total
-    }
 
 def total_freshers(db: Session):
     total = (

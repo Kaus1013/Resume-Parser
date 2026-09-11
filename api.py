@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, Depends, Request
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Depends, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
@@ -110,6 +110,10 @@ async def upload_resume_page(request: Request):
 @app.post("/upload")
 async def upload_resume(
     file: UploadFile = File(...),
+    full_name: str = Form(...),
+    email: str = Form(...),
+    phone: str = Form(...),
+    role: str = Form(...),
     db: Session = Depends(get_db)
 ):
     extension = Path(file.filename).suffix.lower()
@@ -137,6 +141,12 @@ async def upload_resume(
 
     # Parse into structured JSON using parser module
     structured_profile = pr.parse_resume_sections(sections)
+
+    # Add applicant-provided details
+    structured_profile["name"] = full_name
+    structured_profile["email"] = email
+    structured_profile["phone"] = phone
+    structured_profile["role"] = role
 
     # Save structured output as JSON
     json_path = SECTION_DIR / f"{resume_path.stem}_structured.json"
@@ -179,6 +189,18 @@ def get_candidates(db: Session = Depends(get_db)):
     candidates = get_all_candidates(db)
 
     return candidates
+
+@app.get("/candidate/{candidate_id}/skills")
+def get_candidate_skills(
+    candidate_id: int,
+    db: Session = Depends(get_db)
+):
+    from database.models import Skill
+
+    return db.query(Skill).filter(
+        Skill.candidate_id == candidate_id
+    ).all()
+
 @app.get("/candidate/{candidate_id}/profile")
 def candidate_profile(
     candidate_id: int,

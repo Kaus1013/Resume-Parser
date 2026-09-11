@@ -39,34 +39,3 @@ def login(login_data: schemas.UserLoginRequest, db: Session = Depends(get_db)):
     }
 
 
-@router.put("/candidate/{candidate_id}/status")
-def update_candidate_status(
-    candidate_id: int,
-    status_data: schemas.CandidateStatusRequest,
-    db: Session = Depends(get_db)
-):
-    if status_data.status not in ["Shortlisted", "Rejected"]:
-        raise HTTPException(
-            status_code=400,
-            detail="Status must be Shortlisted or Rejected."
-        )
-
-    candidate = crud.update_candidate_status(
-        db,
-        candidate_id,
-        status_data.status,
-        status_data.remarks
-    )
-
-    if candidate is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Candidate not found."
-        )
-
-    return {
-        "message": "Candidate status updated successfully",
-        "candidate_id": candidate.id,
-        "status": candidate.status,
-        "remarks": candidate.remarks
-    }

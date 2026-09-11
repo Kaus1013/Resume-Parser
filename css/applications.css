@@ -188,3 +188,133 @@ button:hover{
 .pagination button.active {
     background: #3f378f;
 }
+
+/* ============================================
+   HAMBURGER BUTTON
+============================================ */
+
+.hamburger-btn {
+    position: fixed;
+
+    top: 20px;
+    left: 20px;
+
+    width: 60px;
+    height: 60px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #7D6BF4;
+    color: white;
+
+    font-size: 0; /* removes the text spacing */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    z-index: 1001;
+
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+
+    transition: .3s;
+}
+
+/* Hamburger lines */
+
+.hamburger-btn::before {
+    content: "☰";
+
+    font-size: 30px;
+    line-height: 1;
+
+    display: block;
+
+    transform: translateY(-1px);
+}
+
+.hamburger-btn:hover {
+    background: #625B7F;
+}
+
+
+/* ============================================
+   SIDEBAR
+============================================ */
+
+body > .sidebar {
+    position: fixed !important;
+
+    top: 0 !important;
+    left: 0 !important;
+
+    width: 250px !important;
+    height: 100vh !important;
+
+    background: #2E2657 !important;
+    color: white !important;
+
+    padding: 30px 20px !important;
+
+    box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+
+    transform: translateX(-100%) !important;
+
+    transition: transform .3s ease;
+
+    z-index: 1000;
+}
+
+body > .sidebar.open {
+    transform: translateX(0) !important;
+}
+
+
+/* ============================================
+   SIDEBAR MENU
+============================================ */
+
+body > .sidebar ul {
+    list-style: none !important;
+
+    padding: 80px 5px 0 5px !important;
+    margin: 0 !important;
+}
+
+body > .sidebar li {
+    padding: 15px 20px !important;
+
+    margin-bottom: 10px !important;
+
+    border-radius: 10px !important;
+
+    cursor: pointer;
+
+    transition: .3s;
+}
+
+body > .sidebar li:hover {
+    background: #625B7F !important;
+}
+
+body > .sidebar a {
+    text-decoration: none !important;
+
+    color: white !important;
+
+    display: block !important;
+
+    font-size: 20px;
+
+    line-height: 1.2;
+}
+
+
+/* ACTIVE PAGE */
+
+body > .sidebar li:has(a.active) {
+    background: #7D6BF4 !important;
+}

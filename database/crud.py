@@ -46,7 +46,7 @@ def update_candidate(
     if candidate is None:
         return None
 
-    candidate.name = user.name
+    candidate.name = user.contact.name
     candidate.email = user.contact.email
     candidate.phone = user.contact.phone
     candidate.linkedin = user.contact.linkedin

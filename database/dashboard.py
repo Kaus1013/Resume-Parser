@@ -15,24 +15,28 @@ def get_total_candidates(
 ):
 
     return dashboard_crud.total_candidates(db)
+
 @router.get("/total-skills")
 def get_total_skills(
     db: Session = Depends(get_db)
 ):
 
     return dashboard_crud.total_skills(db)
+
 @router.get("/total-education")
 def get_total_education(
     db: Session = Depends(get_db)
 ):
 
     return dashboard_crud.total_education(db)
+
 @router.get("/total-experience")
 def get_total_experience(
     db: Session = Depends(get_db)
 ):
 
     return dashboard_crud.total_experience(db)
+
 @router.get("/total-projects")
 def get_total_projects(
     db: Session = Depends(get_db)
@@ -65,39 +69,6 @@ def get_skill_count(
 
     return dashboard_crud.skill_count(db)
 
-@router.get("/shortlisted")
-def get_shortlisted(
-    db: Session = Depends(get_db)
-):
-    return dashboard_crud.total_shortlisted(db)
-
-
-@router.get("/rejected")
-def get_rejected(
-    db: Session = Depends(get_db)
-):
-    return dashboard_crud.total_rejected(db)
-
-
-@router.get("/pending-review")
-def get_pending_review(
-    db: Session = Depends(get_db)
-):
-    return dashboard_crud.total_pending_review(db)
-
-
-@router.get("/freshers")
-def get_freshers(
-    db: Session = Depends(get_db)
-):
-    return dashboard_crud.total_freshers(db)
-
-
-@router.get("/experienced")
-def get_experienced(
-    db: Session = Depends(get_db)
-):
-    return dashboard_crud.total_experienced(db)
 @router.get("/total-freshers")
 def get_total_freshers(
     db: Session = Depends(get_db)

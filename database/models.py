@@ -81,7 +81,7 @@ class Project(Base):
 
     technology = Column(String)
 
-    description = Column(String)   
+    description = Column(Text)   
     
 class ExtraInfo(Base):
     __tablename__ = "extra_info"

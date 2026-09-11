@@ -71,12 +71,8 @@ class UserRequest(BaseModel):
     certifications: list[str] = []
 
     achievements: list[str] = []
-    
-class UserCreateRequest(BaseModel):
-    username: str
-    password: str
-    role: str    
 
+    
 class UserCreateRequest(BaseModel):
     username: str
     password: str

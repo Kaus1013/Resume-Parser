@@ -56,6 +56,15 @@ def get_candidates(db: Session = Depends(get_db)):
     candidates = db.query(Candidate).all()
     return candidates   
 
+@app.get("/candidate/{candidate_id}/skills")
+def get_candidate_skills(
+    candidate_id: int,
+    db: Session = Depends(get_db)
+):
+    return db.query(Skill).filter(
+        Skill.candidate_id == candidate_id
+    ).all()
+    
 @app.get("/candidate/{candidate_id}")
 def get_candidate(
     candidate_id: int,
@@ -129,16 +138,6 @@ def add_candidate_skills(
         candidate_id,
         request.skills
     )
-    
-@app.get("/candidate/{candidate_id}/skills")
-def get_candidate_skills(
-    candidate_id: int,
-    db: Session = Depends(get_db)
-):
-
-    return db.query(Skill).filter(
-        Skill.candidate_id == candidate_id
-    ).all()
     
 @app.post("/candidate/{candidate_id}/education")
 def add_candidate_education(

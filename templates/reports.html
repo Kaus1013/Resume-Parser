@@ -11,12 +11,47 @@
 </head>
 
 <body>
+<button class="hamburger-btn" id="hamburgerBtn"></button>
+
+<aside class="sidebar" id="sidebar">
+
+    <ul>
+
+        <li>
+            <a href="/dashboard">
+                Dashboard
+            </a>
+        </li>
+
+        <li>
+            <a href="/applications">
+                Applications
+            </a>
+        </li>
+
+        <li>
+            <a href="/reports" class="active">
+                Reports
+            </a>
+        </li>
+
+        <li>
+            <a href="/settings">
+                Settings
+            </a>
+        </li>
+
+        <li>
+            <a href="/login">
+                Logout
+            </a>
+        </li>
+
+    </ul>
+
+</aside>
 
 <div class="reports-container">
-
-    <a href="/dashboard" class="back-btn">
-        ← Back to Dashboard
-    </a>
 
     <div class="reports-card">
 
@@ -251,40 +286,52 @@
 
         <!-- RESUME PROCESSING -->
 
-        <section class="report-section">
+<section class="report-section">
 
-            <h2>Resume Processing</h2>
+    <h2>Resume Processing</h2>
 
-            <div class="processing-grid">
+    <div class="processing-grid">
 
-                <div class="processing-box">
+    <div class="processing-box clickable-card"
+         onclick="openApplications('all')">
 
-                    <h3 id="processedResumes">0</h3>
+        <h3 id="processedResumes">0</h3>
 
-                    <p>Resumes Processed</p>
+        <p>Resumes Processed</p>
 
-                </div>
-
-
-                <div class="processing-box">
-
-                    <h3 id="successfulResumes">0</h3>
-
-                    <p>Successfully Parsed</p>
-
-                </div>
+    </div>
 
 
-                <div class="processing-box">
+    <div class="processing-box clickable-card"
+         onclick="openApplications('successfully-parsed')">
 
-                    <h3 id="failedResumes">0</h3>
+        <h3 id="successfulResumes">0</h3>
 
-                    <p>Parsing Failed</p>
+        <p>Successfully Parsed</p>
 
-                </div>
+    </div>
 
-            </div>
 
+    <div class="processing-box clickable-card"
+         onclick="openApplications('partially-parsed')">
+
+        <h3 id="partialResumes">0</h3>
+
+        <p>Partially Parsed</p>
+
+    </div>
+
+
+    <div class="processing-box clickable-card"
+         onclick="openApplications('parsing-failed')">
+
+        <h3 id="failedResumes">0</h3>
+
+        <p>Parsing Failed</p>
+
+    </div>
+
+</div>
 
             <div class="extraction-list">
 
@@ -363,6 +410,7 @@
 </div>
 
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="/js/script.js"></script>
 
 </body>
