@@ -75,3 +75,122 @@
 .login-options button:hover .subtitle{
     color:white;
 }
+/* Applicant Portal Back Button */
+.welcome-container > button {
+    margin-top: 10px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    background: #2E2657;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.welcome-container > button:hover {
+    background: #625B7F;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(46, 38, 87, 0.2);
+}
+/* ===============================
+   Track Resume Page
+   =============================== */
+
+.track-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 30px;
+}
+
+.track-form input {
+    width: 280px;
+    padding: 13px 15px;
+    border: 1px solid #c9c4e8;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.track-form input:focus {
+    border-color: #6c5ce7;
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+}
+
+.track-form button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #5d4fd3;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.track-form button:hover {
+    background: #4639b5;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(46, 38, 87, 0.2);
+}
+
+.tracking-card {
+    width: 500px;
+    max-width: 90%;
+    margin: 35px auto 0;
+    padding: 28px 35px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(46, 38, 87, 0.12);
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.tracking-card h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    text-align: center;
+    color: #2E2657;
+    font-size: 24px;
+}
+
+.tracking-card p {
+    margin: 16px 0;
+    color: #555;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.tracking-card strong {
+    color: #2E2657;
+}
+
+.tracking-status {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #eee;
+    color: #2E2657;
+    font-weight: 700;
+    font-size: 14px;
+}
+.tracking-status.status-pending-review {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.tracking-status.status-shortlisted {
+    background: #d4edda;
+    color: #155724;
+}
+
+.tracking-status.status-rejected {
+    background: #f8d7da;
+    color: #721c24;
+}

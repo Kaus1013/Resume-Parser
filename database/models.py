@@ -11,6 +11,7 @@ class Candidate(Base):
     name = Column(String)
     email = Column(String)
     phone = Column(String)
+    role = Column(String)
     linkedin = Column(String)
     github = Column(String)
     location = Column(String)

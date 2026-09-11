@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Resume</title>
+
+    <link rel="stylesheet" href="/css/index.css">
+</head>
+
+<body class="index-page">
+
+    <div class="welcome-container">
+
+        <h1>TRACK APPLICATION</h1>
+
+        <p>Enter the email address used when you submitted your resume.</p>
+
+        <div class="track-form">
+
+            <input
+                type="email"
+                id="trackEmail"
+                placeholder="Enter your email address"
+                required
+            >
+
+            <button
+                type="button"
+                onclick="trackApplication()">
+                Track Application
+            </button>
+
+        </div>
+
+        <div id="trackingResult"></div>
+
+        <br>
+
+        <button onclick="window.location.href='/applicant-login'">
+            ← Back
+        </button>
+
+    </div>
+
+    <script src="/js/script.js"></script>
+
+</body>
+
+</html>

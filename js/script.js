@@ -112,6 +112,10 @@ if (form) {
         const formData = new FormData();
 
         formData.append("file", file);
+formData.append("full_name", document.getElementById("fullName").value);
+formData.append("email", document.getElementById("email").value);
+formData.append("phone", document.getElementById("phone").value);
+formData.append("role", document.getElementById("role").value);
 
         try{
 
@@ -309,7 +313,7 @@ if (skillParam) {
 
         applicationsBody.innerHTML = `
             <tr>
-                <td colspan="5" style="text-align:center; padding:25px;">
+                <td colspan="6" style="text-align:center; padding:25px;">
                     Unable to load candidates.
                     Please check the backend server.
                 </td>
@@ -486,7 +490,9 @@ function displayCandidates(candidates) {
             <td>
                 ${candidate.name || "-"}
             </td>
-
+            <td>
+                ${candidate.role || "-"}
+            </td>
             <td>
                 ${candidate.experience || "Fresher"}
             </td>
@@ -1245,7 +1251,8 @@ async function loadProfile() {
         console.log("DATA:", data);
 
         document.getElementById("candidateName").textContent = data.candidate.name;
-        document.getElementById("candidateRole").textContent = "Candidate";
+        document.getElementById("candidateRole").textContent =
+        data.candidate.role || "Role Not Specified";
         document.getElementById("candidateEmail").textContent = data.candidate.email;
         document.getElementById("candidatePhone").textContent = data.candidate.phone;
 
@@ -1274,14 +1281,14 @@ async function loadProfile() {
         console.error("Error loading profile:", error);
 
     }
-
+}   // closes loadProfile()
 const profileName = document.getElementById("candidateName");
 
 if (profileName) {
     loadProfile();
 }
 
-}
+
 
 async function updateCandidateStatus(status) {
 
@@ -2627,3 +2634,93 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+
+// ===============================
+// Track Application
+// ===============================
+
+async function trackApplication() {
+
+    const email = document.getElementById("trackEmail").value.trim();
+    const result = document.getElementById("trackingResult");
+
+    if (!email) {
+        result.innerHTML = `
+            <p style="color: #d32f2f;">
+                Please enter your email address.
+            </p>
+        `;
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `http://127.0.0.1:8000/track-application?email=${encodeURIComponent(email)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            result.innerHTML = `
+                <p style="color: #d32f2f;">
+                    ${data.detail || "No application found."}
+                </p>
+            `;
+
+            return;
+        }
+
+        result.innerHTML = `
+            <div class="tracking-card">
+
+                <h2>Application Details</h2>
+
+                <p>
+                    <strong>Name:</strong>
+                    ${data.name || "-"}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    ${data.email || "-"}
+                </p>
+
+                <p>
+                    <strong>Role Applied For:</strong>
+                    ${data.role || "Not Specified"}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="tracking-status status-${(data.status || "Pending Review").toLowerCase().replace(/\s+/g, "-")}">
+    ${data.status || "Pending Review"}
+</span>
+                </p>
+
+                ${
+                    data.remarks
+                    ? `
+                    <p>
+                        <strong>HR Remarks:</strong>
+                        ${data.remarks}
+                    </p>
+                    `
+                    : ""
+                }
+
+            </div>
+        `;
+
+    } catch (error) {
+
+        console.error("Tracking error:", error);
+
+        result.innerHTML = `
+            <p style="color: #d32f2f;">
+                Unable to connect to the server.
+            </p>
+        `;
+    }
+}

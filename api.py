@@ -12,10 +12,12 @@ import segregator as seg
 import parser as pr
 from database.DBINIT import get_db, engine
 from database.models import Base
+from database.models import Candidate
 from database.crud import (
     create_candidate_profile,
     get_all_candidates,
-    get_candidate_profile
+    get_candidate_profile,
+    update_candidate_status
 )
 from database.schemas import UserRequest
 from database.routers import router as auth_router
@@ -98,6 +100,13 @@ async def login_page(request: Request):
     context={}
 )
 
+@app.get("/applicant-login")
+async def applicant_login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="applicant-login.html",
+        context={}
+    )
 
 @app.get("/upload-resume")
 async def upload_resume_page(request: Request):
@@ -106,6 +115,37 @@ async def upload_resume_page(request: Request):
     name="upload-resume.html",
     context={}
 )
+
+@app.get("/track-application")
+def track_application(
+    email: str,
+    db: Session = Depends(get_db)
+):
+    candidate = db.query(Candidate).filter(
+        Candidate.email == email
+    ).first()
+
+    if candidate is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No application found for this email address."
+        )
+
+    return {
+        "name": candidate.name,
+        "email": candidate.email,
+        "role": candidate.role,
+        "status": candidate.status,
+        "remarks": candidate.remarks
+    }
+
+@app.get("/track-resume")
+async def track_resume_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="track-resume.html",
+        context={}
+    )
 
 @app.post("/upload")
 async def upload_resume(
@@ -116,6 +156,7 @@ async def upload_resume(
     role: str = Form(...),
     db: Session = Depends(get_db)
 ):
+
     extension = Path(file.filename).suffix.lower()
 
     if extension not in [".pdf", ".docx"]:
@@ -143,10 +184,12 @@ async def upload_resume(
     structured_profile = pr.parse_resume_sections(sections)
 
     # Add applicant-provided details
-    structured_profile["name"] = full_name
-    structured_profile["email"] = email
-    structured_profile["phone"] = phone
-    structured_profile["role"] = role
+    structured_profile["contact"] = {
+    "name": full_name,
+    "email": email,
+    "phone": phone,
+    "role": role
+}
 
     # Save structured output as JSON
     json_path = SECTION_DIR / f"{resume_path.stem}_structured.json"
@@ -216,3 +259,32 @@ def candidate_profile(
         )
 
     return profile
+
+@app.put("/candidate/{candidate_id}/status")
+def update_status(
+    candidate_id: int,
+    status_data: dict,
+    db: Session = Depends(get_db)
+):
+
+    status = status_data.get("status")
+    remarks = status_data.get("remarks", "")
+
+    candidate = update_candidate_status(
+        db,
+        candidate_id,
+        status,
+        remarks
+    )
+
+    if candidate is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Candidate Not Found"
+        )
+
+    return {
+        "id": candidate.id,
+        "status": candidate.status,
+        "remarks": candidate.remarks
+    }

@@ -14,6 +14,7 @@ def create_candidate(db: Session, user):
         name=user.contact.name,
         email=user.contact.email,
         phone=user.contact.phone,
+        role=user.contact.role,
         linkedin=user.contact.linkedin,
         github=user.contact.github,
         location=user.contact.location,
@@ -49,6 +50,7 @@ def update_candidate(
     candidate.name = user.contact.name
     candidate.email = user.contact.email
     candidate.phone = user.contact.phone
+    candidate.role = user.contact.role
     candidate.linkedin = user.contact.linkedin
     candidate.github = user.contact.github
     candidate.location = user.contact.location
@@ -351,6 +353,7 @@ def get_all_candidates(db: Session):
             "name": candidate.name,
             "email": candidate.email,
             "phone": candidate.phone,
+            "role": candidate.role,
             "linkedin": candidate.linkedin,
             "github": candidate.github,
             "location": candidate.location,
